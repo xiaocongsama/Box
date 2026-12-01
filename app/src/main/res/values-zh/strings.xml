@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TVBox</string>
+    <string name="app_name">家庭影院</string>
     <string name="app_home">首页</string>
     <string name="app_source"></string>
 
@@ -13,9 +13,9 @@
     <string name="hm_exit_live">再按一次返回键退出直播</string>
     <string name="hm_date1">MM月dd日</string>
     <string name="hm_date2">EE HH:mm</string>
-    <string name="hm_hist">历史</string>
-    <string name="hm_live">直播</string>
-    <string name="hm_search">搜索</string>
+    <string name="hm_hist">继续看</string>
+    <string name="hm_live">看电视</string>
+    <string name="hm_search">搜剧</string>
     <string name="hm_push">推送</string>
     <string name="hm_file">文件</string>
     <string name="hm_fav">收藏</string>

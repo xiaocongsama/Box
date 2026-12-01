@@ -1,0 +1,64 @@
+name: Build Elder TVBox APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build Generic ARM64 & ARM32 Release APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleArm64GenericNormalRelease assembleArmeabiGenericNormalRelease --no-daemon
+
+      - name: Sign Release APKs
+        run: |
+          keytool -genkeypair -v \
+            -keystore elder-box.jks \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias elder \
+            -storepass elder123456 \
+            -keypass elder123456 \
+            -dname "CN=ElderTVBox, OU=Home, O=Home, L=CN, S=CN, C=CN"
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name "zipalign" | sort -V | tail -n 1)
+          mkdir -p out_apks
+
+          for apk in $(find app/build/outputs/apk -name "*.apk"); do
+            base=$(basename "$apk" .apk)
+            "$ZIPALIGN" -f -p 4 "$apk" "out_apks/${base}-aligned.apk"
+            "$APKSIGNER" sign \
+              --ks elder-box.jks \
+              --ks-key-alias elder \
+              --ks-pass pass:elder123456 \
+              --key-pass pass:elder123456 \
+              --out "out_apks/${base}-signed.apk" \
+              "out_apks/${base}-aligned.apk"
+            rm -f "out_apks/${base}-aligned.apk"
+          done
+          ls -lh out_apks/
+
+      - name: Upload Elder TVBox APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: elder-tvbox-apks
+          path: out_apks/*.apk
+          if-no-files-found: error

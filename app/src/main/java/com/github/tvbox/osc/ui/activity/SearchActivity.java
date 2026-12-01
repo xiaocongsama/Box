@@ -627,45 +627,16 @@ public class SearchActivity extends BaseActivity {
                 search(title);
             }
         }
-        // 加载热词
-        if (hots.size() != 0) {
-            wordAdapter.setNewData(hots);
-            return;
+        // 老人版专属预设热词（点击直接搜剧，免去遥控器打字）
+        if (hots.isEmpty()) {
+            hots.addAll(Arrays.asList(
+                    "抗战剧", "戏曲", "评书", "相声小品",
+                    "经典老电影", "亮剑", "西游记", "乡村爱情",
+                    "历史剧", "家庭剧", "央视春晚", "广场舞",
+                    "纪录片", "军事"
+            ));
         }
-        OkGo.<String>get("https://node.video.qq.com/x/api/hot_search")
-                .params("channdlId", "0")
-                .params("_", System.currentTimeMillis())
-                .execute(new AbsCallback<String>() {
-                    @Override
-                    public void onSuccess(Response<String> response) {
-                        try {
-                            JsonObject mapResult = JsonParser.parseString(response.body())
-                                    .getAsJsonObject()
-                                    .get("data").getAsJsonObject()
-                                    .get("mapResult").getAsJsonObject();
-                            List<String> emoji;
-                            if(Build.VERSION.SDK_INT <= Build.VERSION_CODES.N)
-                                emoji = Arrays.asList(" ❶ "," ❷ "," ❸ "," ❹ "," ❺ "," ❻ "," ❼ "," ❽ "," ❾ "," ❿ "," ⑪ "," ⑫ "," ⑬ "," ⑭ "," ⑮ "," ⑯ "," ⑰ "," ⑱ "," ⑲ "," ⑳ ");
-                             else
-                                emoji = Arrays.asList("\uD83E\uDD47","\uD83E\uDD48","\uD83E\uDD49"," ❹ "," ❺ "," ❻ "," ❼ "," ❽ "," ❾ "," ❿ "," ⑪ "," ⑫ "," ⑬ "," ⑭ "," ⑮ "," ⑯ "," ⑰ "," ⑱ "," ⑲ "," ⑳ ");
-                            JsonArray itemList = mapResult.get("0").getAsJsonObject()
-                                    .get("listInfo").getAsJsonArray();
-                            for (int i = 0; i < 10; i++) {
-                                JsonObject obj = itemList.get(i).getAsJsonObject();
-                                String hotKey = obj.get("title").getAsString().trim().replaceAll("<|>|《|》|-", "").split(" ")[0];
-                                hots.add(emoji.get(i) + "\uFEFF" + hotKey);
-                            }
-                            wordAdapter.setNewData(hots);
-                        } catch (Throwable th) {
-                            th.printStackTrace();
-                        }
-                    }
-
-                    @Override
-                    public String convertResponse(okhttp3.Response response) throws Throwable {
-                        return response.body().string();
-                    }
-                });
+        wordAdapter.setNewData(hots);
     }
 
     private void refreshQRCode() {

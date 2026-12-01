@@ -74,17 +74,11 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
     @Override
     public void onFragmentResume() {
 
-        // takagen99: Initialize Icon Placement
-        if (!Hawk.get(HawkConfig.HOME_SEARCH_POSITION, true)) {
-            tvSearch.setVisibility(View.VISIBLE);
-        } else {
-            tvSearch.setVisibility(View.GONE);
-        }
-        if (!Hawk.get(HawkConfig.HOME_MENU_POSITION, true)) {
-            tvSetting.setVisibility(View.VISIBLE);
-        } else {
-            tvSetting.setVisibility(View.GONE);
-        }
+        // 老人版固定：首页大按钮保留「看电视 / 搜剧 / 继续看 / 收藏」，隐藏设置/推送/网盘
+        tvSearch.setVisibility(View.VISIBLE);
+        tvSetting.setVisibility(View.GONE);
+        tvPush.setVisibility(View.GONE);
+        tvDrive.setVisibility(View.GONE);
 
         super.onFragmentResume();
         if (Hawk.get(HawkConfig.HOME_REC, 0) == 2) {
@@ -136,12 +130,9 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
         tvHotListForLine = findViewById(R.id.tvHotListForLine);
         tvHotListForGrid = findViewById(R.id.tvHotListForGrid);
         tvHotListForGrid.setHasFixedSize(true);
-        int spanCount = 5;
+        int spanCount = 3;
         if (Hawk.get(HawkConfig.HOME_REC, 0) == 1 && homeSourceRec!=null) {
             style=ImgUtil.initStyle();
-        }
-        if(style!=null && Hawk.get(HawkConfig.HOME_REC, 0) == 1) {
-            spanCount=ImgUtil.spanCountByStyle(style,spanCount);
         }
         tvHotListForGrid.setLayoutManager(new V7GridLayoutManager(this.mContext, spanCount)); 
         String tvRate="";

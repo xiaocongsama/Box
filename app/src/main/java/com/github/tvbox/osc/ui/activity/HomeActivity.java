@@ -39,6 +39,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.api.ApiConfig;
+import com.github.tvbox.osc.api.ElderSourceManager;
 import com.github.tvbox.osc.base.App;
 import com.github.tvbox.osc.base.BaseActivity;
 import com.github.tvbox.osc.base.BaseLazyFragment;
@@ -114,6 +115,8 @@ public class HomeActivity extends BaseActivity {
     public View sortFocusView = null;
     private final Handler mHandler = new Handler();
     private long mExitTime = 0;
+    private int menuTapCount = 0;
+    private long lastMenuTapTime = 0;
     private final Runnable mRunnable = new Runnable() {
         @SuppressLint({"DefaultLocale", "SetTextI18n"})
         @Override
@@ -500,7 +503,7 @@ public class HomeActivity extends BaseActivity {
             }
             return;
         }
-        ApiConfig.get().loadConfig(useCacheConfig, new ApiConfig.LoadConfigCallback() {
+        ElderSourceManager.loadWithFailover(useCacheConfig, new ApiConfig.LoadConfigCallback() {
             TipDialog dialog = null;
 
             @Override
@@ -695,17 +698,9 @@ public class HomeActivity extends BaseActivity {
             tvName.setText(R.string.app_name);
         }
 
-        // takagen99: Icon Placement
-        if (Hawk.get(HawkConfig.HOME_SEARCH_POSITION, true)) {
-            tvFind.setVisibility(View.VISIBLE);
-        } else {
-            tvFind.setVisibility(View.GONE);
-        }
-        if (Hawk.get(HawkConfig.HOME_MENU_POSITION, true)) {
-            tvMenu.setVisibility(View.VISIBLE);
-        } else {
-            tvMenu.setVisibility(View.GONE);
-        }
+        // 老人版固定隐藏顶部小图标，防止误触
+        tvFind.setVisibility(View.GONE);
+        tvMenu.setVisibility(View.GONE);
         mHandler.post(mRunnable);
     }
 
@@ -757,17 +752,17 @@ public class HomeActivity extends BaseActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (topHide < 0)
             return false;
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+        if (event.getAction() == KeyEvent.ACTION_UP) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
-                showSiteSwitch();
+                long now = System.currentTimeMillis();
+                if (now - lastMenuTapTime > 2500L) menuTapCount = 0;
+                lastMenuTapTime = now;
+                if (++menuTapCount >= 5) {
+                    menuTapCount = 0;
+                    jumpActivity(SettingActivity.class);
+                }
+                return true;
             }
-//            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) {
-//                if () {
-//
-//                }
-//            }
-        } else if (event.getAction() == KeyEvent.ACTION_UP) {
-
         }
         return super.dispatchKeyEvent(event);
     }
